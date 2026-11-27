@@ -234,7 +234,7 @@ document.addEventListener('paste',e=>{
  if(target&&(target.isContentEditable||target.tagName==='TEXTAREA'||(target.tagName==='INPUT'&&target.type!=='file')))return;
  const clipboardText=e.clipboardData&&e.clipboardData.getData('text/plain');
  if(!clipboardText)return;
- const pastedText=clipboardText.replace(/^\\uFEFF/,'').trim();
+ const pastedText=clipboardText.replace(/^\uFEFF/,'').trim();
  if(!pastedText.startsWith('<'))return;
  e.preventDefault();
  const pastedFile=new File([pastedText],'clipboard.config',{type:'application/xml'});
