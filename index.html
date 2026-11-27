@@ -13,7 +13,7 @@ header{padding:25px 30px 20px;border-bottom:1px solid var(--line);display:flex;a
 h1{font-size:21px;margin:0 0 4px;letter-spacing:.3px}.sub{color:var(--muted);font-size:13px}
 main{padding:26px 30px 30px}
 .drop{border:2px dashed #8eaccb;border-radius:11px;background:#f7fbff;min-height:58px;display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:12px;text-align:left;padding:7px 12px;transition:.15s}
-.drop.over{background:#eaf4ff;border-color:#2878bd;transform:scale(1.005)}
+.drop.over{background:#eaf4ff;border-color:#2878bd;transform:scale(1.005)}.drop:focus-visible{outline:3px solid #2878bd;outline-offset:3px}
 .drop .glyph{display:none}.drop strong{font-size:13px;color:#29445f;line-height:1.25;flex:1}.drop p{display:none}
 button,.filebtn{border:0;border-radius:9px;background:var(--blue);color:white;padding:10px 17px;font:600 14px "Segoe UI",sans-serif;cursor:pointer}
 button:hover,.filebtn:hover{background:#1e568c}.secondary{background:#edf2f7;color:#34465c}.secondary:hover{background:#e1e9f1}
@@ -32,8 +32,8 @@ footer{padding:13px 30px;background:#fafbfd;border-top:1px solid var(--line);fon
 <div class="app">
 
 <main>
-<div id="drop" class="drop">
- <div class="glyph">⇩</div><strong>Перетягніть сюди файл конфігурації або архів</strong>
+<div id="drop" class="drop" tabindex="0" aria-label="Область завантаження файлу або вставлення тексту конфігурації">
+ <div class="glyph">⇩</div><strong>Перетягніть файл сюди або вставте текст конфігурації (Ctrl+V)</strong>
  <p>Підтримуються .config та .7z · Також можна вибрати файл вручну</p>
  <label class="filebtn" for="file">Вибрати файл</label><input id="file" type="file" accept=".config,.7z">
 </div>
@@ -229,6 +229,17 @@ drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over
 drop.addEventListener('dragleave',()=>drop.classList.remove('over'));
 drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');if(e.dataTransfer.files.length)processFile(e.dataTransfer.files[0])});
 $('file').addEventListener('change',e=>{if(e.target.files.length)processFile(e.target.files[0])});
+document.addEventListener('paste',e=>{
+ const target=e.target;
+ if(target&&(target.isContentEditable||target.tagName==='TEXTAREA'||(target.tagName==='INPUT'&&target.type!=='file')))return;
+ const clipboardText=e.clipboardData&&e.clipboardData.getData('text/plain');
+ if(!clipboardText)return;
+ const pastedText=clipboardText.replace(/^\\uFEFF/,'').trim();
+ if(!pastedText.startsWith('<'))return;
+ e.preventDefault();
+ const pastedFile=new File([pastedText],'clipboard.config',{type:'application/xml'});
+ processFile(pastedFile);
+});
 $('save').addEventListener('click',()=>{const blob=new Blob(['\ufeff',lastText],{type:'text/plain;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=lastName;a.click();URL.revokeObjectURL(a.href)});
 $('clear').addEventListener('click',()=>{lastText='';$('result').innerHTML='<div class="report-empty">Тут з’явиться розшифрування параметрів City24.</div>';$('save').disabled=true;setStatus('Очікування файлу…')});
 </script>
